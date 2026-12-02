@@ -10,54 +10,32 @@ for (const char of program) {
 }
 
 // Always start on a red
-let _steps = ['r'];
-// for (const char of program) {
+let step = 'r';
+let dist = 0;
+
 for (let i = 0; i < program.length; ++i) {
   const chars = [...frequency.entries()].filter(n => n[1] > 0).map(n => n[0]);
-  const lastChar = _steps[_steps.length - 1]!;
 
-  let furthestChar = '';
-  let furthestDistance = 0;
-  for (const _char of chars) {
-    const d = distance(_char, lastChar);
-    if (d > furthestDistance) {
-      furthestChar = _char;
-      furthestDistance = d;
+  let furthest: [string, number] = ['', 0];
+  for (const char of chars) {
+    const _distance = distance(char, step);
+    if (_distance > furthest[1]) {
+      furthest = [char, _distance];
     }
   }
 
-  frequency.set(furthestChar, frequency.get(furthestChar)! - 1);
-  _steps.push(furthestChar);
+  frequency.set(furthest[0], frequency.get(furthest[0])! - 1);
+  step = furthest[0];
+  dist += furthest[1];
 }
 
-console.log(steps(_steps.slice(1).join('')));
+console.log(dist);
 
 function distance(a: string, b: string): number {
   const _a = order.indexOf(a);
   const _b = order.indexOf(b);
   if (_a <= _b) {
-    return (order.length - _b) + _a;
+    return order.length - _b + _a;
   }
   return _a - _b;
-}
-
-function steps(program: string): number {
-  let output = 0;
-  let index = 0;
-
-  for (const char of program) {
-    index = order.indexOf(char);
-    const pos = output % order.length;
-
-    let offset = 0;
-    if (index <= pos) {
-      offset += order.length - pos;
-      offset += index;
-    } else {
-      offset += index - pos;
-    }
-    output += offset;
-  }
-
-  return output;
 }
